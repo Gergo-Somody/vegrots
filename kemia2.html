@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VEGROTS // Kémiai & Természettudományi Labor (4. Osztály)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #283548;
+      --accent: #22c55e;
+      --blue: #38bdf8;
+      --purple: #c084fc;
+      --pink: #f43f5e;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+    body { background-color: var(--bg); color: var(--text); padding: 1.5rem; display: flex; justify-content: center; line-height: 1.55; }
+    .container { width: 100%; max-width: 1040px; }
+
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem; }
+    h1 { font-size: 1.45rem; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+
+    .tabs { display: flex; gap: 0.45rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 0.65rem 0.95rem; border-radius: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 0.88rem; }
+    .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+    .tab-btn.active { background: #14532d; border-color: var(--accent); color: #4ade80; }
+    .tab-btn.print-tab { background: #1e3a8a; border-color: #3b82f6; color: #93c5fd; margin-left: auto; }
+    .tab-btn.print-tab.active { background: #1d4ed8; color: white; }
+
+    .page { display: none; animation: fadeIn 0.25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.4rem; margin-bottom: 1.2rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.25); }
+    h2 { font-size: 1.25rem; color: var(--blue); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+    h3 { font-size: 1.05rem; color: var(--accent); margin: 0.6rem 0 0.45rem 0; }
+    p { margin-bottom: 0.7rem; color: #e2e8f0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 0.75rem; }
+    .box { background: var(--card-light); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.1rem; }
+
+    /* 1-14 pH SKÁLA VIZUALIZÁCIÓ */
+    .ph-rainbow-wrap { margin: 1rem 0; background: #0f172a; padding: 1rem; border-radius: 0.85rem; border: 1px solid #334155; }
+    .ph-bar { display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; margin: 0.6rem 0; }
+    .ph-cell { padding: 0.55rem 0.1rem; text-align: center; font-weight: 800; font-size: 0.85rem; border-radius: 0.35rem; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.7); }
+    .ph-labels { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: bold; margin-top: 0.35rem; }
+
+    /* LÉPÉSRŐL LÉPÉSRE KIVETÍTHETŐ LISTA */
+    .step-list { list-style: none; counter-reset: step-counter; display: flex; flex-direction: column; gap: 0.65rem; margin-top: 0.5rem; }
+    .step-list li { counter-increment: step-counter; background: #0f172a; border: 1px solid #334155; padding: 0.75rem 1rem 0.75rem 3rem; border-radius: 0.75rem; position: relative; font-size: 0.96rem; }
+    .step-list li::before { content: counter(step-counter); position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); background: var(--accent); color: #052e16; font-weight: 800; width: 1.55rem; height: 1.55rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+
+    /* SZIMULÁTOROK */
+    .sim-box { background: #0f172a; border: 1px solid #334155; border-radius: 0.85rem; padding: 1rem; margin-top: 0.75rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .tube { width: 52px; height: 115px; border: 3px solid #94a3b8; border-top: none; border-radius: 0 0 26px 26px; position: relative; overflow: hidden; background: rgba(255,255,255,0.05); flex-shrink: 0; }
+    .liquid { position: absolute; bottom: 0; width: 100%; height: 75%; transition: background-color 0.7s ease; background-color: #9333ea; }
+    .sim-controls { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .btn-sim { background: #334155; color: white; border: 1px solid #475569; padding: 0.5rem 0.85rem; border-radius: 0.5rem; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+    .btn-sim:hover { border-color: var(--blue); }
+
+    .math-box { background: rgba(56, 189, 248, 0.12); border: 2px dashed var(--blue); border-radius: 0.85rem; padding: 1rem; margin-top: 0.75rem; }
+    .temp-badge { font-size: 1.5rem; font-weight: 800; padding: 0.4rem 0.9rem; border-radius: 0.6rem; background: #1e293b; border: 2px solid #475569; display: inline-block; margin-bottom: 0.4rem; transition: all 0.4s; }
+
+    .nav-footer { display: flex; justify-content: space-between; margin-top: 1.4rem; }
+    .btn-nav { background: var(--accent); color: #052e16; border: none; padding: 0.75rem 1.4rem; border-radius: 0.65rem; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+    .btn-nav.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+
+    /* NYOMTATHATÓ JEGYZŐKÖNYV */
+    .worksheet { background: #ffffff; color: #0f172a; border-radius: 0.75rem; padding: 1.6rem; border: 2px solid #cbd5e1; }
+    .worksheet h2 { color: #0f172a; border-bottom: 2px solid #0f172a; padding-bottom: 0.3rem; margin-bottom: 0.7rem; font-size: 1.15rem; }
+    .worksheet h3 { color: #1e293b; font-size: 0.95rem; margin: 0.75rem 0 0.3rem 0; background: #f1f5f9; padding: 0.25rem 0.55rem; border-left: 4px solid #0f172a; }
+    .worksheet p, .worksheet li, .worksheet td, .worksheet th { color: #0f172a; font-size: 0.88rem; }
+    .ws-meta { display: flex; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.7rem; font-weight: bold; border-bottom: 1px dashed #64748b; padding-bottom: 0.45rem; flex-wrap: wrap; }
+    .ws-table { width: 100%; border-collapse: collapse; margin: 0.35rem 0 0.6rem 0; }
+    .ws-table th, .ws-table td { border: 1px solid #475569; padding: 0.35rem 0.5rem; text-align: left; }
+    .ws-table th { background: #e2e8f0; }
+    .fill-line { display: inline-block; border-bottom: 1px dotted #0f172a; min-width: 120px; height: 1.05em; }
+    .btn-print { background: #2563eb; color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 0.65rem; font-weight: bold; font-size: 0.98rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+      header, .tabs, .nav-footer, .no-print { display: none !important; }
+      .container { max-width: 100% !important; width: 100% !important; }
+      .page { display: none !important; }
+      #page-4 { display: block !important; }
+      .worksheet { border: none !important; padding: 0 !important; box-shadow: none !important; }
+      @page { size: A4 portrait; margin: 9mm; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>🧪 VEGROTS // Kémiai & Természettudományi Labor</h1>
+      <div class="subtitle">pH-skála, gázfejlesztés, redox-folyamatok, hőváltozások és élő sejtek • 4. Osztály</div>
+    </div>
+    <a href="index.html" style="color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.9rem;">← Vissza a Főoldalra</a>
+  </header>
+
+  <!-- FÜLEK -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="goToPage(0)">1. 🧪 pH-skála & Természet</button>
+    <button class="tab-btn" onclick="goToPage(1)">2. 🫧 A-Csapat: CO₂ & Savasítás</button>
+    <button class="tab-btn" onclick="goToPage(2)">3. 💨 B-Csapat: O₂, Redox & %</button>
+    <button class="tab-btn" onclick="goToPage(3)">4. 🌡️ Hőváltozás & TTC</button>
+    <button class="tab-btn print-tab" onclick="goToPage(4)">📋 Jegyzőkönyv</button>
+  </div>
+
+  <!-- 1. OLDAL: pH SKÁLA ÉS NÖVÉNYTANI-TERMÉSZETTANI JELENTŐSÉG -->
+  <div class="page active" id="page-0">
+    <div class="card">
+      <h2>🧪 1. A pH-skála és a vöröskáposzta (Antocián)</h2>
+      <p>A kémikusok <strong>1-től 14-ig terjedő pH-skálával</strong> mérik, hogy egy oldat mennyire savas vagy lúgos. A vöröskáposzta <strong>antocián</strong> festékanyaga minden pH-értéknél más színre vált!</p>
+
+      <!-- VIZUÁLIS pH SKÁLA -->
+      <div class="ph-rainbow-wrap">
+        <div style="font-size: 0.85rem; color: #cbd5e1; margin-bottom: 0.3rem; text-align: center;"><strong>Az Antocián (vöröskáposzta-lé) színspektruma pH 1-től 14-ig:</strong></div>
+        <div class="ph-bar">
+          <div class="ph-cell" style="background:#dc2626;">1</div>
+          <div class="ph-cell" style="background:#e11d48;">2</div>
+          <div class="ph-cell" style="background:#f43f5e;">3</div>
+          <div class="ph-cell" style="background:#ec4899;">4</div>
+          <div class="ph-cell" style="background:#d946ef;">5</div>
+          <div class="ph-cell" style="background:#a855f7;">6</div>
+          <div class="ph-cell" style="background:#7e22ce; border: 2px solid #fff;">7</div>
+          <div class="ph-cell" style="background:#4f46e5;">8</div>
+          <div class="ph-cell" style="background:#2563eb;">9</div>
+          <div class="ph-cell" style="background:#0284c7;">10</div>
+          <div class="ph-cell" style="background:#0d9488;">11</div>
+          <div class="ph-cell" style="background:#059669;">12</div>
+          <div class="ph-cell" style="background:#65a30d;">13</div>
+          <div class="ph-cell" style="background:#eab308; color:#000;">14</div>
+        </div>
+        <div class="ph-labels">
+          <span style="color:#fda4af;">← ERŐSEN SAVAS (pH 1–3: citrom, gyomorsav)</span>
+          <span style="color:#e9d5ff;">SEMLEGES (pH 7: tiszta víz)</span>
+          <span style="color:#6ee7b7;">ERŐSEN LÚGOS (pH 12–14: szappan, lúg) →</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h3>🌿 Növénytani és természettani jelentőség</h3>
+          <p style="font-size: 0.92rem;">• <strong>Élő pH-mérő virágok (Hortenzia):</strong> Ugyanaz az antocián színezi a kerti hortenzia virágát is! Savas erdei talajon <strong>kék</strong>, meszes-lúgos talajon <strong>rózsaszín</strong> virágot hoz.</p>
+          <p style="font-size: 0.92rem;">• <strong>Erdei talajok és gombák:</strong> A fenyvesek tűlevelei savanyítják a talajt (pH 4–5), míg a Rába-ártér öntéstalaja enyhén lúgos (pH 7,5–8). A gombák és fák szigorúan kiválogatják, melyik pH-jú talajon élnek meg!</p>
+          <p style="font-size: 0.92rem; margin-bottom: 0;">• <strong>Savas esők veszélye:</strong> Ha a levegő szennyezése miatt az esővíz pH-ja 5 alá csökken, elpusztítja a fák gyökereivel élő mikorrhiza gombákat.</p>
+        </div>
+
+        <div class="box">
+          <h3>⚡ Kipróbáló kémcső (Kattints és mérd meg!)</h3>
+          <div class="sim-box">
+            <div class="tube"><div class="liquid" id="ph-liquid"></div></div>
+            <div style="flex: 1;">
+              <div id="ph-label" style="font-weight: bold; margin-bottom: 0.5rem; color: #e9d5ff;">Kiindulás: pH 7,0 – Lila (Semleges)</div>
+              <div class="sim-controls">
+                <button class="btn-sim" onclick="setPh('#f43f5e', 'pH 2,5 – Piros (Savas: citromlé)')">+ Citromlé</button>
+                <button class="btn-sim" onclick="setPh('#7e22ce', 'pH 7,0 – Lila (Semleges: cukros víz)')">+ Cukros víz</button>
+                <button class="btn-sim" onclick="setPh('#0d9488', 'pH 9,0 – Kékeszöld (Lúgos: szódabikarbóna)')">+ Szódabikarbóna</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <div></div>
+      <button class="btn-nav" onclick="goToPage(1)">Tovább: A-Csapatok ($CO_2$ fejlesztés) ➔</button>
+    </div>
+  </div>
+
+  <!-- 2. OLDAL: A-CSAPATOK FELADATA (CO2 ÉS VISSZAFORDÍTÁS) -->
+  <div class="page" id="page-1">
+    <div class="card" style="border-top: 4px solid var(--pink);">
+      <h2>🫧 2. A-Csapatok feladata: $CO_2$-fejlesztés és visszafordítás</h2>
+      <p>Az élesztőgombák enzimei lebontják a cukrot, és közben <strong>szén-dioxid ($CO_2$)</strong> gázt termelnek. Nézzük meg, hogyan változtatja meg ez a láthatatlan gáz a víz kémhatását, és hogyan tudjuk visszafordítani!</p>
+
+      <h3>📋 Kivetíthető lépések (Tennivalók a laborasztalon):</h3>
+      <ol class="step-list">
+        <li><strong>Gázfejlesztő pohár (1. pohár):</strong> Tegyetek bele 1 teáskanál szárított élesztőt, 2 teáskanál cukrot és 0,5 dl kézmeleg vizet. Keverjétek össze, majd <strong>zárjátok le a csöves kupakkal</strong>!</li>
+        <li><strong>Átbuborékoltatás (2. pohár):</strong> A kivezető cső végét merítsétek bele a 2. pohárban lévő <strong>lila (vagy enyhén lúgos kékeszöld) káposztalébe</strong>. Figyeljétek a felszálló buborékokat!</li>
+        <li><strong>Megfigyelés és pH-mérés:</strong> Nézzétek meg a színváltozást (a vízben oldódó $CO_2$ szénsavvá alakul $\rightarrow$ az oldat <strong>rózsaszínre/pirosra</strong> vált!). Mérjétek meg pH-csíkkal vagy műszerrel a kémhatást!</li>
+        <li><strong>A folyamat visszafordítása (Semlegesítés):</strong> Szórjatok a rózsaszínné vált káposztalébe egy <strong>csipet szódabikarbónát</strong>! Figyeljétek meg, ahogy a pezsgés közben a savas szín visszaalakul <strong>lilára, majd kékeszöldre</strong>!</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>🌍 Természettudományos jelentőség: A szén-dioxid körforgása</h3>
+      <div class="grid-2">
+        <div class="box">
+          <p style="font-size: 0.92rem; margin-bottom: 0;">• <strong>Lebontás és légzés:</strong> Az erdő talajában élő gombák és baktériumok az avar lebontásakor pont így termelnek $CO_2$-t, mint az élesztő a pohárban.</p>
+        </div>
+        <div class="box">
+          <p style="font-size: 0.92rem; margin-bottom: 0;">• <strong>Vizek savasodása:</strong> Ahogy a pohárban a $CO_2$ savasította a káposztalevet, úgy a levegőbe jutó túl sok szén-dioxid a tengerek és tavak vizét is savasítja, ami veszélyezteti a vízi élőlényeket.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn-nav secondary" onclick="goToPage(0)">← Vissza: pH-skála</button>
+      <button class="btn-nav" onclick="goToPage(2)">Tovább: B-Csapatok ($O_2$, Redox & %) ➔</button>
+    </div>
+  </div>
+
+  <!-- 3. OLDAL: B-CSAPATOK FELADATA (O2, REDOX, % SZÁMÍTÁS, ÉGÉS) -->
+  <div class="page" id="page-2">
+    <div class="card" style="border-top: 4px solid var(--blue);">
+      <h2>💨 3. B-Csapatok feladata: $O_2$-fejlesztés és Metilénkék próba</h2>
+      <p>Az élő sejtekben található <strong>kataláz enzim</strong> villámgyorsan vízre és tiszta <strong>oxigéngázra ($O_2$)</strong> bontja a hidrogén-peroxidot ($2 H_2O_2 \rightarrow 2 H_2O + O_2$).</p>
+
+      <h3>📋 Kivetíthető lépések (Tennivalók a laborasztalon):</h3>
+      <ol class="step-list">
+        <li><strong>Reaktor előkészítése (1. pohár):</strong> Szórjatok 1 teáskanál szárított élesztőt a tiszta pohár aljára, és <strong>csukjátok rá a kupakot</strong> (a cseppentőnyílással).</li>
+        <li><strong>Indítás és hőérzet:</strong> Pipettával <strong>csöppentsetek 3%-os hidrogén-peroxidot</strong> az élesztőre! Fogjátok meg a pohár oldalát: érezzétek, ahogy <strong>felmelegszik (exoterm reakció)</strong>!</li>
+        <li><strong>Oxigén kimutatása (2. pohár):</strong> A csövön kiáramló gázt vezessétek bele a 2. pohárban lévő, szőlőcukorral és lúggal <strong>színtelenített metilénkékbe</strong>!</li>
+        <li><strong>Redox színváltás:</strong> Figyeljétek meg, ahogy a víztiszta folyadék az oxigén hatására másodpercek alatt élénk <strong>mélykékre</strong> változik!</li>
+      </ol>
+
+      <!-- SZÁZALÉKSZÁMÍTÁS BLOKK -->
+      <div class="math-box">
+        <h3 style="color: var(--blue); margin-top: 0;">🧮 Labor-matek: Hogyan lesz a 30%-os peroxidból 3%-os?</h3>
+        <p style="font-size: 0.94rem; margin-bottom: 0.3rem;">A vegyszertárban nagyon erős, <strong>30%-os</strong> hidrogén-peroxid van, de a kísérlethez biztonságos, <strong>3%-os</strong> oldatra van szükségünk (ez <strong>10-szeres hígítás</strong>, mert $30\% : 3\% = 10$).</p>
+        <p style="font-size: 0.94rem; margin-bottom: 0;"><strong>Keverési arány (100 ml oldathoz):</strong> <strong>10 ml</strong> (30%-os peroxid) + <strong>90 ml</strong> (tiszta víz) = <strong>100 ml</strong> (3%-os oldat).</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔥 Természettudományos jelentőség: Mi az oxidáció a természetben?</h3>
+      <div class="grid-2">
+        <div class="box">
+          <p style="font-size: 0.92rem; margin-bottom: 0;">• <strong>Égés és rozsdásodás:</strong> Amikor a fa ég a tűzben, vagy a vas megrozsdásodik az esőben, az anyagok <strong>oxigénnel egyesülnek (oxidálódnak)</strong>. A gyors égésnél fény és nagy hő szabadul fel.</p>
+        </div>
+        <div class="box">
+          <p style="font-size: 0.92rem; margin-bottom: 0;">• <strong>Sejtlégzés („lassú égés” bennünk):</strong> A mi testünkben és a gombákban is oxigén segítségével „ég el” a cukor, így nyerünk energiát és testhőt — csak láng nélkül, enzimek segítségével!</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn-nav secondary" onclick="goToPage(1)">← Vissza: A-Csapatok ($CO_2$)</button>
+      <button class="btn-nav" onclick="goToPage(3)">Tovább: Exoterm, Endoterm & TTC ➔</button>
+    </div>
+  </div>
+
+  <!-- 4. OLDAL: EXOTERM, ENDOTERM ÉS TTC TESZT -->
+  <div class="page" id="page-3">
+    <div class="card">
+      <h2>🌡️ 4. Hőtermelő (Exoterm) és Hőelnyelő (Endoterm) folyamatok</h2>
+      <div class="grid-2">
+        <div class="box" style="border: 2px solid #f59e0b;">
+          <h3 style="color: #fbbf24;">🔥 EXOTERM (Hőt ad le → Melegszik)</h3>
+          <p style="font-size: 0.92rem;">A reakció közben energia szabadul fel, ezért a pohár <strong>felmelegszik</strong> (pl. égés, vagy a $H_2O_2$ + élesztő bontása).</p>
+        </div>
+        <div class="box" style="border: 2px solid #38bdf8;">
+          <h3 style="color: #7dd3fc;">❄️ ENDOTERM (Hőt von el → Lehűl)</h3>
+          <p style="font-size: 0.92rem;">A reakció hőt von el a víztől, ezért a pohár <strong>jéghideggé válik</strong> (pl. citromsav + szódabikarbóna vízben: 8–12 °C-ot hűl!).</p>
+        </div>
+      </div>
+
+      <div class="sim-box">
+        <div>
+          <div class="temp-badge" id="temp-display">22 °C (Szobahőmérséklet)</div>
+          <div id="temp-desc" style="color: #cbd5e1; font-size: 0.9rem;">Kattints a gombokra a hőváltozás összehasonlításához!</div>
+        </div>
+        <div class="sim-controls">
+          <button class="btn-sim" style="border-color: #f59e0b;" onclick="setTemp('36 °C 🔥 (EXOTERM)', '#f59e0b', 'Peroxid + Élesztő: Hő szabadul fel, a pohár felmelegszik!')">🔥 Peroxid + Élesztő</button>
+          <button class="btn-sim" style="border-color: #38bdf8;" onclick="setTemp('10 °C ❄️ (ENDOTERM)', '#38bdf8', 'Citromsav + Szódabikarbóna: Hőt nyel el, a pohár lehűl!')">❄️ Citromsav + Szódabikarbóna</button>
+          <button class="btn-sim" onclick="setTemp('22 °C (Alapállapot)', '#94a3b8', 'Kiindulási szobahőmérséklet.')">↺ Alaphelyzet</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Élő vs. Élettelen: A TTC-életképességi teszt</h2>
+      <p>A színtelen <strong>TTC-oldatot</strong> csak az <strong>élő sejtek</strong> légzőenzimjei tudják <strong>élénkpirosra</strong> festeni.</p>
+      <div class="grid-2">
+        <div class="box" style="border: 2px solid #ef4444;">
+          <h3 style="color: #f87171;">1. kémcső: ÉLŐ élesztő + cukor + TTC</h3>
+          <p style="font-size: 0.92rem; margin-bottom: 0;">Zajlik a sejtlégzés $\rightarrow$ <strong>élénkpiros</strong> színű lesz.</p>
+        </div>
+        <div class="box" style="border: 2px solid #64748b;">
+          <h3 style="color: #cbd5e1;">2. kémcső: FŐZÖTT (elölt) élesztő + cukor + TTC</h3>
+          <p style="font-size: 0.92rem; margin-bottom: 0;">A forróság elpusztította az enzimeket $\rightarrow$ <strong>fehér / színtelen</strong> marad.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn-nav secondary" onclick="goToPage(2)">← Vissza: B-Csapatok ($O_2$)</button>
+      <button class="btn-nav" onclick="goToPage(4)">Tovább: Nyomtatható Jegyzőkönyv 📋</button>
+    </div>
+  </div>
+
+  <!-- 5. OLDAL: NYOMTATHATÓ LABORJEGYZŐKÖNYV -->
+  <div class="page" id="page-4">
+    <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <button class="btn-print" onclick="window.print()">🖨️ Jegyzőkönyv nyomtatása (A4)</button>
+      <span style="color: var(--muted); font-size: 0.9rem;">Nyomtatáskor automatikusan fehér hátterű, A4-es munkalap készül.</span>
+    </div>
+
+    <div class="worksheet">
+      <h2>🧪 VEGROTS TERMÉSZETTUDOMÁNYI ÉS KÉMIAI LABORJEGYZŐKÖNYV</h2>
+      <div class="ws-meta">
+        <span>Csapat neve: <span class="fill-line" style="min-width: 170px;"></span></span>
+        <span>Feladatunk: <strong>A-csapat ($CO_2$) / B-csapat ($O_2$)</strong></span>
+        <span>Dátum: 2026. 12. 01.</span>
+      </div>
+
+      <h3>1. pH-skála és Vöröskáposzta-lé (Antocián)</h3>
+      <p>Írd be a pH-értékeket (1–14): Erősen savas: <strong>1–3</strong> | Semleges: <strong>.......</strong> | Erősen lúgos: <strong>12–14</strong></p>
+      <table class="ws-table">
+        <tr>
+          <th>Vizsgált anyag</th>
+          <th>Kapott szín</th>
+          <th>Mért pH / Kémhatás (Húzd alá!)</th>
+        </tr>
+        <tr>
+          <td>Citromlé / Ecet</td>
+          <td></td>
+          <td>pH: ....... &nbsp;|&nbsp; savas / semleges / lúgos</td>
+        </tr>
+        <tr>
+          <td>Cukros víz</td>
+          <td></td>
+          <td>pH: ....... &nbsp;|&nbsp; savas / semleges / lúgos</td>
+        </tr>
+        <tr>
+          <td>Szódabikarbóna-oldat</td>
+          <td></td>
+          <td>pH: ....... &nbsp;|&nbsp; savas / semleges / lúgos</td>
+        </tr>
+      </table>
+
+      <h3>2. Gázfejlesztés, Visszafordítás és Hígítás-számítás</h3>
+      <table class="ws-table">
+        <tr>
+          <th>Vizsgálat</th>
+          <th>Megfigyelés és Eredmény</th>
+        </tr>
+        <tr>
+          <td><strong>A-csapat: $CO_2$ átbuborékoltatása</strong><br><small>(Élesztő + cukor + langyos víz)</small></td>
+          <td>A káposztalé színe így változott: ......................... $\rightarrow$ ......................... (pH: .......)<br>
+          <strong>Visszafordítás szódabikarbónával:</strong> Új szín: ......................... (semlegesítés!)</td>
+        </tr>
+        <tr>
+          <td><strong>B-csapat: $O_2$ fejlesztés és Redox</strong><br><small>(3%-os $H_2O_2$ + élesztő)</small></td>
+          <td>A színtelen metilénkék színe így változott: ........................................<br>
+          <strong>Hígítás matek:</strong> 100 ml 3%-os oldathoz <strong>....... ml</strong> 30%-os peroxid és <strong>....... ml</strong> víz kell.</td>
+        </tr>
+      </table>
+
+      <h3>3. Hőváltozás (Exoterm / Endoterm) és Élő sejtek (TTC-teszt)</h3>
+      <table class="ws-table">
+        <tr>
+          <th>Keverék</th>
+          <th>Hőérzet a pohár falán</th>
+          <th>Folyamat típusa (Húzd alá!)</th>
+        </tr>
+        <tr>
+          <td>Hidrogén-peroxid + élesztő</td>
+          <td>felmelegedett &nbsp;/&nbsp; lehűlt</td>
+          <td>exoterm (hőtermelő) &nbsp;/&nbsp; endoterm (hőelnyelő)</td>
+        </tr>
+        <tr>
+          <td>Citromsav + szódabikarbóna + víz</td>
+          <td>felmelegedett &nbsp;/&nbsp; lehűlt</td>
+          <td>exoterm (hőtermelő) &nbsp;/&nbsp; endoterm (hőelnyelő)</td>
+        </tr>
+      </table>
+
+      <p style="margin-top: 0.45rem;">
+        <strong>TTC-életképesség:</strong> 1. kémcső (Élő élesztő): színe: <span class="fill-line" style="min-width: 90px;"></span> | 2. kémcső (Főzött élesztő): színe: <span class="fill-line" style="min-width: 90px;"></span><br>
+        <strong>Következtetés:</strong> Az égés és a sejtlégzés során is <strong>oxidáció</strong> zajlik. Az élő sejtekben lévő segítő fehérjéket ........................................-nek nevezzük.
+      </p>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn-nav secondary" onclick="goToPage(3)">← Vissza az előadáshoz</button>
+      <button class="btn-print" style="margin-bottom: 0;" onclick="window.print()">🖨️ Nyomtatás most</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function goToPage(index) {
+    document.querySelectorAll('.page').forEach((p, i) => {
+      p.classList.toggle('active', i === index);
+    });
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', i === index);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setPh(color, label) {
+    document.getElementById('ph-liquid').style.backgroundColor = color;
+    document.getElementById('ph-label').innerText = label;
+  }
+
+  function setTemp(val, color, desc) {
+    const badge = document.getElementById('temp-display');
+    badge.innerText = val;
+    badge.style.color = color;
+    badge.style.borderColor = color;
+    document.getElementById('temp-desc').innerText = desc;
+  }
+</script>
+
+</body>
+</html>
